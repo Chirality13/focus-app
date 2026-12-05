@@ -1,7 +1,7 @@
 package com.example.focusapp.ui.whitelist
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,19 +14,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.toBitmap
 import com.example.focusapp.data.AppInfo
 import com.example.focusapp.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WhitelistScreen(
     installedApps: List<AppInfo>,
@@ -44,82 +38,74 @@ fun WhitelistScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(listOf(FocusBackground, Color(0xFF0A0A20)))
-            )
-    ) {
+    SpatialBackdrop {
         Column(modifier = Modifier.fillMaxSize()) {
-            // Top bar
-            Surface(
-                color = FocusSurface,
-                shadowElevation = 4.dp
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+            // Spatial Glass Header + Search Pill
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    SpatialGlassModule(
+                        modifier = Modifier.size(42.dp),
+                        cornerRadius = 50.dp
+                    ) {
                         IconButton(onClick = onBack) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Back",
-                                tint = FocusOnBackground
-                            )
-                        }
-                        Spacer(Modifier.width(4.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "Allowed Apps",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = FocusOnBackground,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Text(
-                                "${whitelistedApps.size} app${if (whitelistedApps.size != 1) "s" else ""} allowed during session",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = FocusOnSurface
+                                tint = GlassOnBackground
                             )
                         }
                     }
-
-                    Spacer(Modifier.height(10.dp))
-
-                    // Search field
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text("Search apps...", color = FocusOnSurface.copy(alpha = 0.5f)) },
-                        leadingIcon = { Icon(Icons.Default.Search, null, tint = FocusPrimary) },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = FocusPrimary,
-                            unfocusedBorderColor = FocusSurfaceVariant,
-                            focusedContainerColor = FocusSurfaceVariant,
-                            unfocusedContainerColor = FocusSurfaceVariant,
-                            cursorColor = FocusPrimary,
-                            focusedTextColor = FocusOnBackground,
-                            unfocusedTextColor = FocusOnBackground
-                        ),
-                        singleLine = true
-                    )
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        AuroraTitle(
+                            title = "Allowed Apps",
+                            fontSize = 24.sp,
+                            glowWidth = 170.dp
+                        )
+                        Text(
+                            "${whitelistedApps.size} app${if (whitelistedApps.size != 1) "s" else ""} allowed during session",
+                            fontSize = 13.sp,
+                            color = GlassOnBackground.copy(alpha = 0.65f)
+                        )
+                    }
                 }
+
+                Spacer(Modifier.height(14.dp))
+
+                // Spatial Glass Search Pill
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Search apps...", color = GlassOnBackground.copy(alpha = 0.45f)) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = GlassOnBackground.copy(alpha = 0.7f)) },
+                    shape = RoundedCornerShape(50),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AuroraCyan.copy(alpha = 0.55f),
+                        unfocusedBorderColor = Color(0x2EFFFFFF),
+                        focusedContainerColor = Color(0x16FFFFFF),
+                        unfocusedContainerColor = Color(0x12FFFFFF),
+                        cursorColor = GlassPrimary,
+                        focusedTextColor = GlassOnBackground,
+                        unfocusedTextColor = GlassOnBackground
+                    ),
+                    singleLine = true
+                )
             }
 
-            // Info banner
+            // Spatial Glass Info Banner
             if (whitelistedApps.isEmpty()) {
-                Surface(
+                SpatialGlassModule(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    color = FocusPrimary.copy(alpha = 0.1f)
+                        .padding(horizontal = 20.dp, vertical = 6.dp),
+                    cornerRadius = 16.dp
                 ) {
                     Text(
-                        "ℹ️  All apps are blocked. Toggle any app below to allow it during your session.",
-                        modifier = Modifier.padding(12.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = FocusPrimaryVariant
+                        "All apps are blocked. Toggle any app below to allow it during your session.",
+                        modifier = Modifier.padding(14.dp),
+                        fontSize = 13.sp,
+                        color = GlassOnBackground.copy(alpha = 0.75f)
                     )
                 }
             }
@@ -127,17 +113,13 @@ fun WhitelistScreen(
             // Apps list
             if (installedApps.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("⏳", fontSize = 48.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Loading apps...", color = FocusOnSurface)
-                    }
+                    Text("Loading apps...", color = GlassOnBackground.copy(alpha = 0.6f), fontSize = 14.sp)
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(filteredApps, key = { it.packageName }) { app ->
                         AppWhitelistRow(
@@ -159,44 +141,45 @@ private fun AppWhitelistRow(
     isWhitelisted: Boolean,
     onToggle: () -> Unit
 ) {
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = if (isWhitelisted) FocusPrimary.copy(alpha = 0.12f) else FocusSurface,
-        modifier = Modifier.fillMaxWidth()
+    SpatialGlassModule(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 18.dp,
+        tintColor = if (isWhitelisted) AuroraCyan else null,
+        borderHighlight = if (isWhitelisted) AuroraCyan else null
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // App icon
             Box(
                 modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(FocusSurfaceVariant),
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0x18FFFFFF))
+                    .border(1.dp, Color(0x2AFFFFFF), RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = app.appName.firstOrNull()?.uppercase() ?: "?",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = FocusPrimary
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isWhitelisted) AuroraCyan else GlassOnBackground
                 )
             }
 
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
 
             Column(Modifier.weight(1f)) {
                 Text(
                     text = app.appName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = FocusOnBackground,
+                    fontSize = 15.sp,
+                    color = GlassOnBackground,
                     fontWeight = if (isWhitelisted) FontWeight.SemiBold else FontWeight.Normal
                 )
                 Text(
                     text = app.packageName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = FocusOnSurface.copy(alpha = 0.6f),
+                    fontSize = 12.sp,
+                    color = GlassOnBackground.copy(alpha = 0.55f),
                     maxLines = 1
                 )
             }
@@ -205,10 +188,10 @@ private fun AppWhitelistRow(
                 checked = isWhitelisted,
                 onCheckedChange = { onToggle() },
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = FocusOnPrimary,
-                    checkedTrackColor = FocusPrimary,
-                    uncheckedThumbColor = FocusOnSurface,
-                    uncheckedTrackColor = FocusSurfaceVariant
+                    checkedThumbColor = GlassOnPrimary,
+                    checkedTrackColor = GlassPrimary,
+                    uncheckedThumbColor = GlassOnSurface,
+                    uncheckedTrackColor = Color(0x24FFFFFF)
                 )
             )
         }

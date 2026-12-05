@@ -108,33 +108,31 @@ class FocusAccessibilityService : AccessibilityService() {
         // Option 1: Go Home
         performGlobalAction(GLOBAL_ACTION_HOME)
 
+        // Increment relapse counter in DataStore
+        scope.launch {
+            dataStore.incrementRelapseCount()
+        }
+
+        // Resolve Human-Readable App Name
+        val pm = applicationContext.packageManager
+        val appName = try {
+            val appInfo = pm.getApplicationInfo(blockedPackage, 0)
+            pm.getApplicationLabel(appInfo).toString()
+        } catch (e: Exception) {
+            blockedPackage
+        }
+
         // Option 2: Bring Focus App back to foreground (overlay)
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                     Intent.FLAG_ACTIVITY_CLEAR_TOP or
                     Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra("BLOCKED_PACKAGE", blockedPackage)
+            putExtra("BLOCKED_APP_NAME", appName)
             putExtra("IS_STANDBY", true)
+            putExtra("SHOW_ROAST", true)
         }
         applicationContext.startActivity(intent)
-
-        // Show toast on main thread
-        mainHandler.post {
-            val remaining = sessionEndTimestamp - System.currentTimeMillis()
-            val mins = (remaining / 1000 / 60).coerceAtLeast(0)
-            val secs = ((remaining / 1000) % 60).coerceAtLeast(0)
-            val timeStr = if (remaining >= 3600_000) {
-                val hrs = remaining / 3600_000
-                "%dh %02dm left".format(hrs, mins)
-            } else {
-                "%02d:%02d left".format(mins, secs)
-            }
-            Toast.makeText(
-                applicationContext,
-                "Focus Mode Active — $timeStr. Stay on track!",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
     }
 
     override fun onInterrupt() {

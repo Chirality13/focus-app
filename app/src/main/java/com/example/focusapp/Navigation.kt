@@ -70,9 +70,8 @@ fun FocusNavigation(viewModel: FocusViewModel) {
             entry<StandByRoute> {
                 StandByScreen(
                     uiState = uiState,
-                    onGiveUp = {
-                        viewModel.endFocusSession()
-                    }
+                    onGiveUp = { viewModel.endFocusSession() },
+                    onDismissRoast = viewModel::dismissRoast
                 )
             }
             entry<WhitelistRoute> {

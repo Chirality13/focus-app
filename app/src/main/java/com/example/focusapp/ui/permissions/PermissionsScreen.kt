@@ -24,11 +24,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.focusapp.theme.*
@@ -48,8 +46,6 @@ fun PermissionsScreen(
     onPermissionsComplete: () -> Unit
 ) {
     val context = LocalContext.current
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
 
     val grantedCount = listOf(
         permissionsState.accessibilityEnabled,
@@ -59,16 +55,20 @@ fun PermissionsScreen(
         permissionsState.batteryOptIgnored,
         permissionsState.notificationsEnabled
     ).count { it }
+
     val progress by animateFloatAsState(
         targetValue = grantedCount / 6f,
         animationSpec = tween(600),
-        label = "progress"
+        label = "permProgress"
     )
+
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
 
     val permissions = listOf(
         PermissionItem(
             title = "Accessibility Service",
-            description = "Core engine — detects which app is in the foreground so Focus can block it instantly.",
+            description = "Detects when a blocked app opens and redirects you back to Focus",
             isGranted = permissionsState.accessibilityEnabled,
             isRequired = true,
             onGrant = {
@@ -77,19 +77,21 @@ fun PermissionsScreen(
         ),
         PermissionItem(
             title = "Display Over Other Apps",
-            description = "Allows Focus to overlay a blocker screen when you open a blocked app.",
+            description = "Shows the Focus lock screen immediately over blocked apps",
             isGranted = permissionsState.overlayEnabled,
             isRequired = true,
             onGrant = {
                 context.startActivity(
-                    Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:${context.packageName}"))
+                    Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:${context.packageName}")
+                    )
                 )
             }
         ),
         PermissionItem(
             title = "Usage Access",
-            description = "Secondary fallback to verify which app is in the foreground via UsageStatsManager.",
+            description = "Accurate foreground app detection across all Android versions",
             isGranted = permissionsState.usageAccessEnabled,
             isRequired = false,
             onGrant = {
@@ -98,7 +100,7 @@ fun PermissionsScreen(
         ),
         PermissionItem(
             title = "Do Not Disturb Access",
-            description = "Automatically enables DND while a Focus Session is active to silence notifications.",
+            description = "Silences distracting notifications during your Focus session",
             isGranted = permissionsState.dndAccessEnabled,
             isRequired = false,
             onGrant = {
@@ -106,81 +108,68 @@ fun PermissionsScreen(
             }
         ),
         PermissionItem(
-            title = "Ignore Battery Optimization",
-            description = "Prevents Android from killing the timer service when the screen turns off.",
+            title = "Battery Optimization",
+            description = "Prevents Android from killing the Focus timer in the background",
             isGranted = permissionsState.batteryOptIgnored,
             isRequired = false,
             onGrant = {
                 context.startActivity(
-                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        Uri.parse("package:${context.packageName}"))
+                    Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:${context.packageName}")
+                    )
                 )
             }
         ),
         PermissionItem(
-            title = "Post Notifications",
-            description = "Shows the persistent countdown notification in your status bar.",
+            title = "Notifications",
+            description = "Displays persistent timer countdown in your notification shade",
             isGranted = permissionsState.notificationsEnabled,
             isRequired = false,
             onGrant = {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                        putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                    })
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        }
+                    )
                 }
             }
         )
     )
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(FocusBackground, Color(0xFF0A0A24))
-                )
-            )
-    ) {
+    SpatialBackdrop {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(horizontal = 24.dp, vertical = 28.dp),
+            horizontalAlignment = Alignment.Start
         ) {
             AnimatedVisibility(
                 visible = visible,
-                enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { -40 }
+                enter = fadeIn(tween(400)) + slideInVertically(tween(400)) { -30 }
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // Header
-                    Text(
-                        text = "🔐",
-                        fontSize = 48.sp
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = "Setup Permissions",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = FocusOnBackground,
-                        fontWeight = FontWeight.Black
+                Column(horizontalAlignment = Alignment.Start) {
+                    AuroraTitle(
+                        eyebrow = "Before we begin",
+                        title = "Setup Permissions",
+                        fontSize = 30.sp,
+                        glowWidth = 220.dp
                     )
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        text = "Grant these permissions to enable bulletproof app blocking",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = FocusOnSurface,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 16.dp)
+                        text = "Grant these permissions to enable reliable app blocking.",
+                        fontSize = 14.sp,
+                        color = GlassOnBackground.copy(alpha = 0.65f)
                     )
 
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(20.dp))
 
-                    // Progress bar
-                    Card(
+                    // Spatial Glass Progress Module
+                    SpatialGlassModule(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = FocusSurfaceVariant)
+                        cornerRadius = 20.dp
                     ) {
                         Column(Modifier.padding(16.dp)) {
                             Row(
@@ -188,85 +177,72 @@ fun PermissionsScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Permissions",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = FocusOnSurface
+                                    text = "Setup Progress",
+                                    fontSize = 13.sp,
+                                    color = GlassOnBackground.copy(alpha = 0.75f),
+                                    fontWeight = FontWeight.Medium
                                 )
                                 Text(
                                     text = "$grantedCount / 6",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = FocusPrimaryVariant,
-                                    fontWeight = FontWeight.Bold
+                                    fontSize = 13.sp,
+                                    color = AuroraCyan,
+                                    fontWeight = FontWeight.SemiBold
                                 )
                             }
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(10.dp))
                             LinearProgressIndicator(
                                 progress = { progress },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
-                                color = FocusPrimary,
-                                trackColor = FocusSurface
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = AuroraCyan,
+                                trackColor = Color(0x1FFFFFFF)
                             )
                         }
                     }
 
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(18.dp))
                 }
             }
 
-            // Permission cards
             permissions.forEachIndexed { index, perm ->
                 AnimatedVisibility(
                     visible = visible,
-                    enter = fadeIn(tween(400, delayMillis = index * 80)) +
-                            slideInVertically(tween(400, delayMillis = index * 80)) { 60 }
+                    enter = fadeIn(tween(350, delayMillis = index * 60)) +
+                            slideInVertically(tween(350, delayMillis = index * 60)) { 40 }
                 ) {
                     PermissionCard(item = perm)
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
 
-            // CTA Button
-            Button(
+            SpatialPrimaryPillButton(
+                text = if (permissionsState.canStartSession) "Let's get started!" else "Grant Required Permissions",
                 onClick = onPermissionsComplete,
-                enabled = permissionsState.canStartSession,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = FocusPrimary,
-                    disabledContainerColor = FocusSurfaceVariant
-                )
-            ) {
-                Text(
-                    text = if (permissionsState.canStartSession) "Continue to Focus App →" else "Grant Required Permissions First",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
+                enabled = permissionsState.canStartSession
+            )
 
             if (!permissionsState.canStartSession) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Warning,
                         contentDescription = null,
-                        tint = FocusTertiary,
-                        modifier = Modifier.size(16.dp)
+                        tint = GlassTertiary,
+                        modifier = Modifier.size(15.dp)
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = "Accessibility & Overlay are required",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = FocusTertiary
+                        fontSize = 13.sp,
+                        color = GlassTertiary
                     )
                 }
             }
@@ -276,39 +252,36 @@ fun PermissionsScreen(
 
 @Composable
 fun PermissionCard(item: PermissionItem) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                width = if (item.isGranted) 1.dp else 0.dp,
-                color = if (item.isGranted) FocusPrimary.copy(alpha = 0.4f) else Color.Transparent,
-                shape = RoundedCornerShape(16.dp)
-            ),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (item.isGranted) FocusSurface else FocusSurfaceVariant
-        )
+    SpatialGlassModule(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 20.dp,
+        tintColor = if (item.isGranted) AuroraEmerald else null,
+        borderHighlight = if (item.isGranted) AuroraEmerald else null
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Status icon
             Box(
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(40.dp)
                     .clip(CircleShape)
                     .background(
-                        if (item.isGranted) FocusPrimary.copy(alpha = 0.2f)
-                        else Color(0xFF2A2A45)
+                        if (item.isGranted) AuroraEmerald.copy(alpha = 0.18f)
+                        else Color(0x1AFFFFFF)
+                    )
+                    .border(
+                        1.dp,
+                        if (item.isGranted) AuroraEmerald.copy(alpha = 0.4f) else Color(0x28FFFFFF),
+                        CircleShape
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = if (item.isGranted) Icons.Default.CheckCircle else Icons.Default.Warning,
                     contentDescription = null,
-                    tint = if (item.isGranted) FocusPrimary else FocusTertiary,
-                    modifier = Modifier.size(22.dp)
+                    tint = if (item.isGranted) AuroraEmerald else GlassTertiary,
+                    modifier = Modifier.size(20.dp)
                 )
             }
 
@@ -318,20 +291,21 @@ fun PermissionCard(item: PermissionItem) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = item.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = FocusOnBackground,
+                        fontSize = 15.sp,
+                        color = GlassOnBackground,
                         fontWeight = FontWeight.SemiBold
                     )
                     if (item.isRequired) {
                         Spacer(Modifier.width(6.dp))
                         Surface(
                             shape = RoundedCornerShape(4.dp),
-                            color = FocusError.copy(alpha = 0.2f)
+                            color = GlassError.copy(alpha = 0.18f)
                         ) {
                             Text(
                                 text = "REQUIRED",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = FocusError,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = GlassError,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -340,24 +314,24 @@ fun PermissionCard(item: PermissionItem) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = item.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = FocusOnSurface
+                    fontSize = 13.sp,
+                    color = GlassOnBackground.copy(alpha = 0.65f)
                 )
             }
 
             Spacer(Modifier.width(10.dp))
 
             if (!item.isGranted) {
-                FilledTonalButton(
+                Button(
                     onClick = item.onGrant,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = FocusPrimary.copy(alpha = 0.2f),
-                        contentColor = FocusPrimaryVariant
+                    shape = RoundedCornerShape(50),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = GlassPrimary,
+                        contentColor = GlassOnPrimary
                     ),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                 ) {
-                    Text("Grant", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                    Text("Grant", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

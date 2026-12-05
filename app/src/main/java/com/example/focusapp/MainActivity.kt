@@ -27,10 +27,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         // Handle intent from accessibility service redirect
-        val isStandBy = intent?.getBooleanExtra("IS_STANDBY", false) ?: false
-        if (isStandBy) {
-            viewModel.setStandByMode(true)
-        }
+        handleIntentExtras(intent)
 
         setContent {
             FocusAppTheme {
@@ -38,12 +35,11 @@ class MainActivity : ComponentActivity() {
 
                 // Apply window/orientation changes only when the standby mode actually changes
                 androidx.compose.runtime.LaunchedEffect(uiState.isInStandByMode) {
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                     if (uiState.isInStandByMode) {
-                        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                         hideSystemBars()
                     } else {
-                        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
                         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                         showSystemBars()
                     }
@@ -66,9 +62,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
-        val isStandBy = intent.getBooleanExtra("IS_STANDBY", false)
+        handleIntentExtras(intent)
+    }
+
+    private fun handleIntentExtras(intent: android.content.Intent?) {
+        val isStandBy = intent?.getBooleanExtra("IS_STANDBY", false) ?: false
         if (isStandBy) {
             viewModel.setStandByMode(true)
+        }
+        val showRoast = intent?.getBooleanExtra("SHOW_ROAST", false) ?: false
+        val blockedAppName = intent?.getStringExtra("BLOCKED_APP_NAME") ?: "an app"
+        if (showRoast) {
+            viewModel.triggerRoast(blockedAppName)
         }
     }
 

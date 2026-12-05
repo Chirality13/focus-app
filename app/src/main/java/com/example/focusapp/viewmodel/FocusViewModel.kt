@@ -45,7 +45,12 @@ data class FocusUiState(
     val whitelistedApps: Set<String> = emptySet(),
     val installedApps: List<AppInfo> = emptyList(),
     val isInStandByMode: Boolean = false,
-    val permissionsState: PermissionsState = PermissionsState()
+    val permissionsState: PermissionsState = PermissionsState(),
+    val sessionStartTimestamp: Long = 0L,
+    val relapseCount: Int = 0,
+    val showRoast: Boolean = false,
+    val blockedAppName: String = "",
+    val isStintComplete: Boolean = false
 )
 
 class FocusViewModel(application: Application) : AndroidViewModel(application) {
@@ -83,7 +88,9 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
                         sessionEndTimestamp = prefs.sessionEndTimestamp,
                         totalDurationMs = prefs.sessionDurationMs,
                         remainingMs = remaining,
-                        whitelistedApps = prefs.whitelistedApps
+                        whitelistedApps = prefs.whitelistedApps,
+                        sessionStartTimestamp = prefs.sessionStartTimestamp,
+                        relapseCount = prefs.relapseCount
                     )
                 }
                 startCountdown(prefs.sessionEndTimestamp)
@@ -136,14 +143,17 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
             dataStore.startFocusSession(duration, whitelist)
         }
 
-        val endTime = System.currentTimeMillis() + duration
+        val startTime = System.currentTimeMillis()
+        val endTime = startTime + duration
         _uiState.update {
             it.copy(
                 isFocusActive = true,
+                sessionStartTimestamp = startTime,
                 sessionEndTimestamp = endTime,
                 totalDurationMs = duration,
                 remainingMs = duration,
-                isInStandByMode = true
+                isInStandByMode = true,
+                relapseCount = 0
             )
         }
         startCountdown(endTime)
@@ -177,7 +187,8 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
             it.copy(
                 isFocusActive = false,
                 remainingMs = 0L,
-                isInStandByMode = false
+                isInStandByMode = false,
+                showRoast = false
             )
         }
 
@@ -190,12 +201,22 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(isInStandByMode = enabled) }
     }
 
+    fun triggerRoast(appName: String) {
+        _uiState.update { it.copy(showRoast = true, blockedAppName = appName) }
+    }
+
+    fun dismissRoast() {
+        _uiState.update { it.copy(showRoast = false) }
+    }
+
     private fun startCountdown(endTimestamp: Long) {
         countdownJob?.cancel()
         countdownJob = viewModelScope.launch {
             while (true) {
                 val remaining = endTimestamp - System.currentTimeMillis()
                 if (remaining <= 0) {
+                    _uiState.update { it.copy(remainingMs = 0, isStintComplete = true) }
+                    delay(8000L)
                     endFocusSession()
                     break
                 }

@@ -1,75 +1,80 @@
 package com.example.focusapp.theme
 
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-// ── Focus App Color Palette ──────────────────────────────────────────────────
-// Primary: Deep violet-indigo
-val FocusPrimary        = Color(0xFF7C5CFC)
-val FocusPrimaryVariant = Color(0xFF9B7FF8)
-val FocusOnPrimary      = Color(0xFFFFFFFF)
+// ── Minimalist Pitch-Black & Aurora Prism Palette (FocusFlight-inspired) ─────
+// Primary: Crisp White CTA & high-contrast accents on pure black
+val GlassPrimary        = Color(0xFFFFFFFF)
+val GlassPrimaryVariant = Color(0xFFE5E5EA)
+val GlassOnPrimary      = Color(0xFF000000)
 
-// Secondary: Cyan-teal accent
-val FocusSecondary      = Color(0xFF00D4FF)
-val FocusOnSecondary    = Color(0xFF003344)
+// Aurora Prism Glow accents (Indigo -> Cyan/Emerald -> Warm Amber)
+val AuroraIndigo        = Color(0xFF6366F1)
+val AuroraViolet        = Color(0xFF8B5CF6)
+val AuroraCyan          = Color(0xFF22D3EE)
+val AuroraEmerald       = Color(0xFF10B981)
+val AuroraYellow        = Color(0xFFFDE047)
+val AuroraAmber         = Color(0xFFF59E0B)
 
-// Tertiary: Warm amber for alerts
-val FocusTertiary       = Color(0xFFFFB84C)
-val FocusOnTertiary     = Color(0xFF3D2500)
+// Secondary: Soft Cyan-Teal
+val GlassSecondary      = AuroraCyan
+val GlassOnSecondary    = Color(0xFF002A33)
 
-// Background (dark)
-val FocusBackground     = Color(0xFF0D0D1A)
-val FocusSurface        = Color(0xFF141428)
-val FocusSurfaceVariant = Color(0xFF1E1E38)
-val FocusOnBackground   = Color(0xFFE8E8FF)
-val FocusOnSurface      = Color(0xFFCFCFEA)
+// Tertiary: Warm Amber for warnings/prompts
+val GlassTertiary       = AuroraAmber
+val GlassOnTertiary     = Color(0xFF331D00)
+
+// Background: Pure OLED Pitch-Black
+val GlassBackground     = Color(0xFF000000)
+val GlassSurface        = Color(0xFF0C0C0F)
+val GlassSurfaceVariant = Color(0xFF16161B)
+val GlassOnBackground   = Color(0xFFFFFFFF)
+val GlassOnSurface      = Color(0xFFB0B0B8)
 
 // Error
-val FocusError          = Color(0xFFFF5C6A)
-val FocusOnError        = Color(0xFF690006)
+val GlassError          = Color(0xFFFF453A)
+val GlassOnError        = Color(0xFFFFFFFF)
 
-// OLED StandBy colors
-val OledBlack           = Color(0xFF000000)
-val OledWhite           = Color(0xFFFFFFFF)
-val OledAccent          = Color(0xFF7C5CFC)
-val OledSubtle          = Color(0xFF2A2A40)
+// Minimalist hairline surfaces
+val GlassCardBackground = Color(0xFF0C0C0F)
+val GlassCardBorder     = Color(0x1FFFFFFF)
+val GlassCardBlur       = 32f
 
 private val FocusDarkColorScheme = darkColorScheme(
-    primary = FocusPrimary,
-    onPrimary = FocusOnPrimary,
-    primaryContainer = Color(0xFF3A1FA8),
-    onPrimaryContainer = Color(0xFFE2D9FF),
-    secondary = FocusSecondary,
-    onSecondary = FocusOnSecondary,
-    secondaryContainer = Color(0xFF004D5C),
-    onSecondaryContainer = Color(0xFFB0F0FF),
-    tertiary = FocusTertiary,
-    onTertiary = FocusOnTertiary,
-    tertiaryContainer = Color(0xFF5C3A00),
-    onTertiaryContainer = Color(0xFFFFDDB3),
-    error = FocusError,
-    onError = FocusOnError,
-    background = FocusBackground,
-    onBackground = FocusOnBackground,
-    surface = FocusSurface,
-    onSurface = FocusOnSurface,
-    surfaceVariant = FocusSurfaceVariant,
-    onSurfaceVariant = Color(0xFFB0B0CC),
-    outline = Color(0xFF4A4A70)
+    primary = GlassPrimary,
+    onPrimary = GlassOnPrimary,
+    primaryContainer = Color(0xFF1C1C22),
+    onPrimaryContainer = Color(0xFFFFFFFF),
+    secondary = GlassSecondary,
+    onSecondary = GlassOnSecondary,
+    secondaryContainer = Color(0xFF0B2A30),
+    onSecondaryContainer = Color(0xFFB5F2FA),
+    tertiary = GlassTertiary,
+    onTertiary = GlassOnTertiary,
+    tertiaryContainer = Color(0xFF33220A),
+    onTertiaryContainer = Color(0xFFFFE2B3),
+    error = GlassError,
+    onError = GlassOnError,
+    background = GlassBackground,
+    onBackground = GlassOnBackground,
+    surface = GlassSurface,
+    onSurface = GlassOnSurface,
+    surfaceVariant = GlassSurfaceVariant,
+    onSurfaceVariant = Color(0xFF8E8E93),
+    outline = GlassCardBorder
 )
 
 @Composable
 fun FocusAppTheme(
-    darkTheme: Boolean = true, // Force dark theme for focus app
-    dynamicColor: Boolean = false, // Disabled — use our curated palette
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

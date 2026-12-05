@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -21,6 +22,7 @@ object FocusPrefsKeys {
     val SESSION_DURATION_MS = longPreferencesKey("session_duration_ms")
     val WHITELISTED_APPS = stringPreferencesKey("whitelisted_apps")
     val SESSION_START_TIMESTAMP = longPreferencesKey("session_start_timestamp")
+    val RELAPSE_COUNT = intPreferencesKey("relapse_count")
 }
 
 data class FocusPrefs(
@@ -28,7 +30,8 @@ data class FocusPrefs(
     val sessionEndTimestamp: Long = 0L,
     val sessionStartTimestamp: Long = 0L,
     val sessionDurationMs: Long = 0L,
-    val whitelistedApps: Set<String> = emptySet()
+    val whitelistedApps: Set<String> = emptySet(),
+    val relapseCount: Int = 0
 )
 
 class FocusDataStore(private val context: Context) {
@@ -45,7 +48,8 @@ class FocusDataStore(private val context: Context) {
             sessionEndTimestamp = prefs[FocusPrefsKeys.SESSION_END_TIMESTAMP] ?: 0L,
             sessionStartTimestamp = prefs[FocusPrefsKeys.SESSION_START_TIMESTAMP] ?: 0L,
             sessionDurationMs = prefs[FocusPrefsKeys.SESSION_DURATION_MS] ?: 0L,
-            whitelistedApps = whitelisted
+            whitelistedApps = whitelisted,
+            relapseCount = prefs[FocusPrefsKeys.RELAPSE_COUNT] ?: 0
         )
     }
 
@@ -57,6 +61,7 @@ class FocusDataStore(private val context: Context) {
             prefs[FocusPrefsKeys.SESSION_END_TIMESTAMP] = now + durationMs
             prefs[FocusPrefsKeys.SESSION_DURATION_MS] = durationMs
             prefs[FocusPrefsKeys.WHITELISTED_APPS] = Json.encodeToString(whitelistedApps.toList())
+            prefs[FocusPrefsKeys.RELAPSE_COUNT] = 0
         }
     }
 
@@ -65,6 +70,14 @@ class FocusDataStore(private val context: Context) {
             prefs[FocusPrefsKeys.IS_FOCUS_ACTIVE] = false
             prefs[FocusPrefsKeys.SESSION_END_TIMESTAMP] = 0L
             prefs[FocusPrefsKeys.SESSION_START_TIMESTAMP] = 0L
+            prefs[FocusPrefsKeys.RELAPSE_COUNT] = 0
+        }
+    }
+
+    suspend fun incrementRelapseCount() {
+        context.dataStore.edit { prefs ->
+            val current = prefs[FocusPrefsKeys.RELAPSE_COUNT] ?: 0
+            prefs[FocusPrefsKeys.RELAPSE_COUNT] = current + 1
         }
     }
 
